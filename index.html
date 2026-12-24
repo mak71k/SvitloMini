@@ -1,0 +1,60 @@
+<!doctype html><html lang=uk><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Світло Коли</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:white;font:16px system-ui;background:radial-gradient(circle at 90% 12%,#6447bb,transparent 27%),radial-gradient(circle at 0% 56%,#451964,transparent 42%),#0d0823;min-height:100vh}main{max-width:580px;margin:auto;padding:28px 16px}header,.row{display:flex;align-items:center;justify-content:space-between}header{font-weight:700;font-size:22px;margin-bottom:22px}small,label,footer{color:#decefc;font-size:13px}section,input,select,button,.row{border:1px solid #ffffff36;background:linear-gradient(125deg,#ffffff1f,#ffffff08);border-radius:18px;padding:15px;color:white}section{border-radius:26px;box-shadow:0 12px 35px #08001644;margin:14px 0}input,select,button{font:inherit;width:100%;margin:6px 0 12px;border-radius:14px}option{background:#211534}button{background:#a2f7d9;color:#122c2b;font-weight:700;cursor:pointer;margin-bottom:0}button:disabled{opacity:.55}h2{margin:5px 0 18px}.row{margin-top:7px;font-size:14px;font-variant-numeric:tabular-nums}.bar{display:flex;gap:2px;height:34px}.bar i{border-radius:9px;box-shadow:inset 0 4px 7px #ffffff99,0 0 15px #aff8ff20}footer{text-align:center;line-height:1.8}a{color:inherit}#msg{font-size:14px}#clock{font-weight:400}
+</style>
+<script src="https://telegram.org/js/telegram-web-app.js" defer></script>
+<main><header>⚡ Світло Коли <small id=clock></small></header>
+<section><label>Місто для підпису<input id=city maxlength=40 list=places placeholder="Наприклад, Запоріжжя"></label><datalist id=places></datalist>
+<label>Оператор мережі<select id=op></select></label><label>Черга<select id=grp disabled><option>Оберіть оператора</option></select></label>
+<button id=reload>Оновити графік</button><p id=msg role=status>Оберіть мережу, щоб завантажити черги.</p></section>
+<section id=panel hidden><small id=date></small><h2 id=title></h2><div class=bar id=bar></div><small class=row style="border:none;padding:6px 0;background:none"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></small><div id=list></div><button id=send hidden>Надіслати в чат</button></section>
+<footer>Час київський • Аварійні зміни можливі<br><details><summary>Про графіки</summary><a href="https://github.com/yaroslav2901/OE_OUTAGE_DATA">OE_OUTAGE_DATA</a> · <a href="https://t.me/OUTAGE_CHAT">Чат проєкту</a></details></footer></main>
+<script>
+const $=id=>document.getElementById(id),op=$('op'),grp=$('grp'),city=$('city'),panel=$('panel'),msg=$('msg'),send=$('send')
+const ops=["АТ «ВІННИЦЯОБЛЕНЕРГО»", "ПРАТ «ВОЛИНЬОБЛЕНЕРГО»", "АТ «ДТЕК ДНІПРОВСЬКІ ЕЛЕКТРОМЕРЕЖІ»", "АТ «ДТЕК ДОНЕЦЬКІ ЕЛЕКТРОМЕРЕЖІ»", "АТ«ЖИТОМИРОБЛЕНЕРГО»", "ПРАТ «ЗАКАРПАТТЯОБЛЕНЕРГО»", "АТ «ЗАПОРІЖЖЯОБЛЕНЕРГО»", "ПРАТ «ДТЕК КИЇВСЬКІ ЕЛЕКТРОМЕРЕЖІ»", "ПРАТ «ДТЕК КИЇВСЬКІ РЕГІОНАЛЬНІ ЕЛЕКТРОМЕРЕЖІ»", "ПРАТ «КІРОВОГРАДОБЛЕНЕРГО»", "ТОВ «ЛУГАНСЬКЕ ЕНЕРГЕТИЧНЕ ОБ’ЄДНАННЯ»", "ПРАТ «ЛЬВІВОБЛЕНЕРГО»", "АТ «МИКОЛАЇВОБЛЕНЕРГО»", "АТ «ДТЕК ОДЕСЬКІ ЕЛЕКТРОМЕРЕЖІ»", "АТ «ПОЛТАВАОБЛЕНЕРГО»", "АТ «ПРИКАРПАТТЯОБЛЕНЕРГО»", "ПРАТ «РІВНЕОБЛЕНЕРГО»", "АТ «СУМИОБЛЕНЕРГО»", "АТ «ТЕРНОПІЛЬОБЛЕНЕРГО»", "АТ «ХАРКІВОБЛЕНЕРГО»", "АТ «ХЕРСОНОБЛЕНЕРГО»", "АТ «ХМЕЛЬНИЦЬКОБЛЕНЕРГО»", "АТ «ЧЕРКАСИОБЛЕНЕРГО»", "АТ «ЧЕРНІВЦІОБЛЕНЕРГО»", "АТ «ЧЕРНІГІВОБЛЕНЕРГО»", "ТОВ «ДТЕК ВИСОКОВОЛЬТНІ МЕРЕЖІ»", "ПРАТ «ПЕЕМ «ЦЕК»", "ДПЕМ ПРАТ «АТОМСЕРВІС»", "ДП «РЕГІОНАЛЬНІ ЕЛЕКТРИЧНІ МЕРЕЖІ»", "ПРАТ «ДТЕК ПЕМ-ЕНЕРГОВУГІЛЛЯ»", "ТОВ «НАФТОГАЗ ТЕПЛО» (м. Новий Розділ)", "ТОВ «НАФТОГАЗ ТЕПЛО» (м. Новояворівськ)", "АТ «УКРЗАЛІЗНИЦЯ»"], pats=["vinn", "volyn", "dtekdn", "donetsk", "zhyt", "zakarp", "zapor", "dtekkyivcity", "dtekkyivregion", "-", "-", "lviv", "mykol", "odes", "poltav", "prykar", "rivne", "sumy", "ternop", "khark", "kherson", "khmel", "cherk", "cherniv", "chernih", "-", "cek", "-", "-", "-", "-", "-", "-"], zone={timeZone:'Europe/Kyiv'}, day=d=>d.toLocaleDateString('sv-SE',zone)
+let rows={},serial=0,stamp='',files
+let saved={};try{saved=JSON.parse(localStorage.svitlo||'{}')}catch{}
+city.value=saved.city||''
+for(let name of 'Запоріжжя Київ Дніпро Одеса Львів Полтава Харків Рівне Житомир Вінниця Ужгород Луцьк Чернігів Черкаси Чернівці Миколаїв Кропивницький Івано-Франківськ Суми Тернопіль Хмельницький Херсон Донецьк Луганськ'.split(' '))$('places').append(new Option(name,name))
+op.add(new Option('Оберіть оператора',''));ops.forEach((name,i)=>op.add(new Option(name,i)))
+async function get(url){let r=await fetch(url,{referrerPolicy:'no-referrer',signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error();return r.json()}
+async function load(){
+ let n=++serial,i=op.value,p=pats[i],prev=grp.value||saved.g
+ panel.hidden=true;grp.disabled=true;grp.replaceChildren();rows={}
+ if(!p||p==='-'){msg.textContent='Графік цієї мережі поки не підключено.';return}
+ msg.textContent='Завантажуємо графік…'
+ try{
+ files=files||await get('https://api.github.com/repos/yaroslav2901/OE_OUTAGE_DATA/contents/data')
+ let hits=files.filter(f=>f.name.toLowerCase().startsWith(p)&&f.name.endsWith('.json'))
+ if(hits.length!==1)throw Error()
+ let {fact}=await get(hits[0].download_url)
+ if(n!==serial)return
+ stamp=day(new Date())
+ let key=Object.keys(fact.data).find(k=>day(new Date(k*1000))===stamp)
+ for(let [k,v] of Object.entries(fact.data[key]||{}))if(k.startsWith('GPV')&&v)rows[k.slice(3)]=v
+ let names=Object.keys(rows).sort()
+ if(!names.length){msg.textContent='На сьогодні даних немає.';return}
+ grp.add(new Option('Оберіть чергу',''));names.forEach(g=>grp.add(new Option(g,g)));grp.disabled=false
+ if(i==saved.i&&names.includes(prev))grp.value=prev
+ msg.textContent='Оновлено оператором • '+(fact.update||'час невідомий');draw()
+ }catch{if(n===serial)msg.textContent='Не вдалося отримати дані. Перевірте мережу або повторіть пізніше.'}
+}
+function draw(){
+ let g=grp.value,v=rows[g];panel.hidden=!v||stamp!==day(new Date());if(panel.hidden)return
+ let s=Array.from({length:24},(_,i)=>({yes:'++',no:'--',first:'-+',second:'+-',maybe:'??',mfirst:'?+',msecond:'+?'})[v[i+1]]||'..').join('')
+ let tm=i=>String(Math.floor(i/2)).padStart(2,'0')+(i%2?':30':':00')
+ $('bar').replaceChildren();$('list').replaceChildren()
+ $('title').textContent=[city.value.trim(),'Черга '+g].filter(Boolean).join(' • ');$('date').textContent=stamp
+ for(let i=0,j;i<48;i=j){
+ for(j=i+1;j<48&&s[j]===s[i];j++);
+ let [label,c]={'+':['Світло є','#8cebc9'],'-':['Відключення','#ef8da8'],'?':['Можливе','#ffd287'],'.':['Немає даних','#ccc4df']}[s[i]]
+ let b=document.createElement('i');b.style.flex=j-i;b.style.background=c;$('bar').append(b)
+ let r=document.createElement('div');r.className='row';r.innerHTML='<b>'+tm(i)+' – '+tm(j)+'</b><span style="color:'+c+'">'+label+'</span>';$('list').append(r)}
+ saved={i:+op.value,g,city:city.value.trim()};try{localStorage.svitlo=JSON.stringify(saved)}catch{}
+ send.hidden=!(window.Telegram?.WebApp?.platform&&Telegram.WebApp.platform!=='unknown'&&location.search.includes('keyboard=1'));send.disabled=!saved.city
+}
+send.onclick=()=>Telegram.WebApp.sendData(JSON.stringify(saved))
+op.onchange=$('reload').onclick=load;grp.onchange=city.oninput=draw
+window.onload=()=>{window.Telegram?.WebApp?.ready();window.Telegram?.WebApp?.expand();$('clock').textContent=day(new Date());if(saved.i!=null){op.value=saved.i;load()}}
+setInterval(()=>{if(!panel.hidden&&stamp!==day(new Date()))load()},30000)
+</script></html>
