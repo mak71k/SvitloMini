@@ -17,8 +17,26 @@
 const $=id=>document.getElementById(id),op=$('op'),grp=$('grp'),city=$('city'),panel=$('panel'),msg=$('msg'),send=$('send')
 const ops=["АТ «ВІННИЦЯОБЛЕНЕРГО»", "ПРАТ «ВОЛИНЬОБЛЕНЕРГО»", "АТ «ДТЕК ДНІПРОВСЬКІ ЕЛЕКТРОМЕРЕЖІ»", "АТ «ДТЕК ДОНЕЦЬКІ ЕЛЕКТРОМЕРЕЖІ»", "АТ«ЖИТОМИРОБЛЕНЕРГО»", "ПРАТ «ЗАКАРПАТТЯОБЛЕНЕРГО»", "АТ «ЗАПОРІЖЖЯОБЛЕНЕРГО»", "ПРАТ «ДТЕК КИЇВСЬКІ ЕЛЕКТРОМЕРЕЖІ»", "ПРАТ «ДТЕК КИЇВСЬКІ РЕГІОНАЛЬНІ ЕЛЕКТРОМЕРЕЖІ»", "ПРАТ «КІРОВОГРАДОБЛЕНЕРГО»", "ТОВ «ЛУГАНСЬКЕ ЕНЕРГЕТИЧНЕ ОБ’ЄДНАННЯ»", "ПРАТ «ЛЬВІВОБЛЕНЕРГО»", "АТ «МИКОЛАЇВОБЛЕНЕРГО»", "АТ «ДТЕК ОДЕСЬКІ ЕЛЕКТРОМЕРЕЖІ»", "АТ «ПОЛТАВАОБЛЕНЕРГО»", "АТ «ПРИКАРПАТТЯОБЛЕНЕРГО»", "ПРАТ «РІВНЕОБЛЕНЕРГО»", "АТ «СУМИОБЛЕНЕРГО»", "АТ «ТЕРНОПІЛЬОБЛЕНЕРГО»", "АТ «ХАРКІВОБЛЕНЕРГО»", "АТ «ХЕРСОНОБЛЕНЕРГО»", "АТ «ХМЕЛЬНИЦЬКОБЛЕНЕРГО»", "АТ «ЧЕРКАСИОБЛЕНЕРГО»", "АТ «ЧЕРНІВЦІОБЛЕНЕРГО»", "АТ «ЧЕРНІГІВОБЛЕНЕРГО»", "ТОВ «ДТЕК ВИСОКОВОЛЬТНІ МЕРЕЖІ»", "ПРАТ «ПЕЕМ «ЦЕК»", "ДПЕМ ПРАТ «АТОМСЕРВІС»", "ДП «РЕГІОНАЛЬНІ ЕЛЕКТРИЧНІ МЕРЕЖІ»", "ПРАТ «ДТЕК ПЕМ-ЕНЕРГОВУГІЛЛЯ»", "ТОВ «НАФТОГАЗ ТЕПЛО» (м. Новий Розділ)", "ТОВ «НАФТОГАЗ ТЕПЛО» (м. Новояворівськ)", "АТ «УКРЗАЛІЗНИЦЯ»"], pats=["vinn", "volyn", "dtekdn", "donetsk", "zhyt", "zakarp", "zapor", "dtekkyivcity", "dtekkyivregion", "-", "-", "lviv", "mykol", "odes", "poltav", "prykar", "rivne", "sumy", "ternop", "khark", "kherson", "khmel", "cherk", "cherniv", "chernih", "-", "cek", "-", "-", "-", "-", "-", "-"], zone={timeZone:'Europe/Kyiv'}, day=d=>d.toLocaleDateString('sv-SE',zone)
 let rows={},serial=0,stamp='',files
-let saved={};try{saved=JSON.parse(localStorage.svitlo||'{}')}catch{}
-city.value=saved.city||''
+let saved={},edited=false,key='svitlo',cloud
+function readPref(raw){
+ try{
+ const x=JSON.parse(raw)
+ if(x&&typeof x.city==='string'&&x.city.length<=40&&(x.i==null||Number.isInteger(x.i)&&ops[x.i])&&(!x.g||typeof x.g==='string'))return x
+ }catch{}
+ return {}
+}
+function remember(i=null,g=''){
+ const value=city.value.trim()
+ if(saved.city===value&&saved.i===i&&saved.g===g)return
+ saved={city:value,i,g,at:Date.now()}
+ const raw=JSON.stringify(saved)
+ try{localStorage.setItem(key,raw)}catch{}
+ try{cloud?.setItem('svitlo_v1',raw,()=>{})}catch{}
+}
+function restore(x){
+ saved=x;city.value=x.city||''
+ if(city.value&&x.i!=null&&ops[x.i])choose(x.i);else suggest()
+}
 const cities='Вінниця Луцьк Дніпро Донецьк Житомир Ужгород Запоріжжя Київ Бровари Кропивницький Луганськ Львів Миколаїв Одеса Полтава Івано-Франківськ Рівне Суми Тернопіль Харків Херсон Хмельницький Черкаси Чернівці Чернігів'.split(' ')
 for(let name of cities)$('places').append(new Option(name,name))
 op.add(new Option('Оберіть оператора',''));ops.forEach((name,i)=>op.add(new Option(name,i)))
@@ -55,7 +73,7 @@ function draw(){
  let [label,c]={'+':['Світло є','#8cebc9'],'-':['Відключення','#ef8da8'],'?':['Можливе','#ffd287'],'.':['Немає даних','#ccc4df']}[s[i]]
  let b=document.createElement('i');b.style.flex=j-i;b.style.background=c;$('bar').append(b)
  let r=document.createElement('div');r.className='row';r.innerHTML='<b>'+tm(i)+' – '+tm(j)+'</b><span style="color:'+c+'">'+label+'</span>';$('list').append(r)}
- saved={i:+op.value,g,city:city.value.trim()};try{localStorage.svitlo=JSON.stringify(saved)}catch{}
+
  send.hidden=!(window.Telegram?.WebApp?.platform&&Telegram.WebApp.platform!=='unknown'&&location.search.includes('keyboard=1'));send.disabled=!saved.city
 }
 send.onclick=()=>Telegram.WebApp.sendData(JSON.stringify(saved))
@@ -66,6 +84,7 @@ function mode(id){
  serial++;panel.hidden=true;rows={};grp.replaceChildren();op.value='';msg.textContent=''
 }
 function choose(i){
+ if(saved.i!==i||saved.city!==city.value.trim())remember(i)
  mode('chosen');op.value=String(i);$('current').textContent=ops[i];load()
 }
 function localOps(){
@@ -103,7 +122,31 @@ function suggest(){
  mode('proposal');$('company').textContent=ops[i];$('yes').onclick=()=>choose(i)
 }
 $('no').onclick=$('change').onclick=manual
-$('reload').onclick=load;grp.onchange=draw;city.oninput=suggest
-window.onload=()=>{window.Telegram?.WebApp?.ready();window.Telegram?.WebApp?.expand();$('clock').textContent=day(new Date());if(city.value.trim()&&ops[saved.i])choose(saved.i);else suggest()}
+$('reload').onclick=load;grp.onchange=()=>{edited=true;remember(+op.value,grp.value);draw()}
+city.oninput=()=>{edited=true;remember();suggest()}
+document.addEventListener('click',()=>{edited=true})
+
+function init(){
+ const tg=window.Telegram?.WebApp
+ $('clock').textContent=day(new Date())
+ try{tg?.ready();tg?.expand()}catch{}
+ if(tg?.initDataUnsafe?.user?.id)key+='_'+tg.initDataUnsafe.user.id
+ try{if(tg?.initData&&tg.isVersionAtLeast('6.9'))cloud=tg.CloudStorage}catch{}
+ let x={}
+ try{x=readPref(localStorage.getItem(key))}catch{}
+ if(!edited)restore(x)
+ try{cloud?.getItem('svitlo_v1',(err,raw)=>{
+ if(err||edited)return
+ const remote=readPref(raw)
+ if((remote.at||0)>(saved.at||0)){
+ try{localStorage.setItem(key,raw)}catch{}
+ restore(remote)
+ }else if(saved.city&&(!raw||saved.at>remote.at)){
+ saved.at=saved.at||Date.now()
+ try{cloud.setItem('svitlo_v1',JSON.stringify(saved),()=>{})}catch{}
+ }
+ })}catch{}
+}
+document.addEventListener('DOMContentLoaded',init)
 setInterval(()=>{if(!panel.hidden&&stamp!==day(new Date()))load()},30000)
 </script></html>
