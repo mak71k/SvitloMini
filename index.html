@@ -4,9 +4,12 @@
 </style>
 <script src="https://telegram.org/js/telegram-web-app.js" defer></script>
 <main><header>⚡ Світло Коли <small id=clock></small></header>
-<section><label>Місто для підпису<input id=city maxlength=40 list=places placeholder="Наприклад, Запоріжжя"></label><datalist id=places></datalist>
-<label>Оператор мережі<select id=op></select></label><label>Черга<select id=grp disabled><option>Оберіть оператора</option></select></label>
-<button id=reload>Оновити графік</button><p id=msg role=status>Оберіть мережу, щоб завантажити черги.</p></section>
+<section><label>Місто<input id=city maxlength=40 list=places placeholder="Наприклад, Запоріжжя"></label><datalist id=places></datalist>
+<div id=proposal hidden><small>Оператор мережі</small><p id=company></p>Це ваш оператор?<div style="display:flex;gap:10px"><button id=yes>Так</button><button id=no style="background:#40305e;color:white">Ні</button></div></div>
+<div id=manual hidden><label>Знайти оператора<input id=query placeholder="Введіть назву оператора"></label><div id=results></div></div>
+<div id=chosen hidden><small>Оператор мережі</small><p id=current></p><button id=change style="background:transparent;color:white;margin:0 0 14px">Змінити оператора</button></div>
+<select hidden id=op></select><div id=queue hidden><label>Черга<select id=grp disabled><option>Оберіть оператора</option></select></label>
+<button id=reload>Оновити графік</button></div><p id=msg role=status>Введіть або виберіть місто.</p></section>
 <section id=panel hidden><small id=date></small><h2 id=title></h2><div class=bar id=bar></div><small class=row style="border:none;padding:6px 0;background:none"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></small><div id=list></div><button id=send hidden>Надіслати в чат</button></section>
 <footer>Час київський • Аварійні зміни можливі<br><details><summary>Про графіки</summary><a href="https://github.com/yaroslav2901/OE_OUTAGE_DATA">OE_OUTAGE_DATA</a> · <a href="https://t.me/OUTAGE_CHAT">Чат проєкту</a></details></footer></main>
 <script>
@@ -15,7 +18,8 @@ const ops=["АТ «ВІННИЦЯОБЛЕНЕРГО»", "ПРАТ «ВОЛИНЬ
 let rows={},serial=0,stamp='',files
 let saved={};try{saved=JSON.parse(localStorage.svitlo||'{}')}catch{}
 city.value=saved.city||''
-for(let name of 'Запоріжжя Київ Дніпро Одеса Львів Полтава Харків Рівне Житомир Вінниця Ужгород Луцьк Чернігів Черкаси Чернівці Миколаїв Кропивницький Івано-Франківськ Суми Тернопіль Хмельницький Херсон Донецьк Луганськ'.split(' '))$('places').append(new Option(name,name))
+const cities='Вінниця Луцьк Дніпро Донецьк Житомир Ужгород Запоріжжя Київ Бровари Кропивницький Луганськ Львів Миколаїв Одеса Полтава Івано-Франківськ Рівне Суми Тернопіль Харків Херсон Хмельницький Черкаси Чернівці Чернігів'.split(' ')
+for(let name of cities)$('places').append(new Option(name,name))
 op.add(new Option('Оберіть оператора',''));ops.forEach((name,i)=>op.add(new Option(name,i)))
 async function get(url){let r=await fetch(url,{referrerPolicy:'no-referrer',signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error();return r.json()}
 async function load(){
@@ -35,7 +39,7 @@ async function load(){
  let names=Object.keys(rows).sort()
  if(!names.length){msg.textContent='На сьогодні даних немає.';return}
  grp.add(new Option('Оберіть чергу',''));names.forEach(g=>grp.add(new Option(g,g)));grp.disabled=false
- if(i==saved.i&&names.includes(prev))grp.value=prev
+ if(norm(city.value)===norm(saved.city)&&i==saved.i&&names.includes(prev))grp.value=prev
  msg.textContent='Оновлено оператором • '+(fact.update||'час невідомий');draw()
  }catch{if(n===serial)msg.textContent='Не вдалося отримати дані. Перевірте мережу або повторіть пізніше.'}
 }
@@ -54,7 +58,51 @@ function draw(){
  send.hidden=!(window.Telegram?.WebApp?.platform&&Telegram.WebApp.platform!=='unknown'&&location.search.includes('keyboard=1'));send.disabled=!saved.city
 }
 send.onclick=()=>Telegram.WebApp.sendData(JSON.stringify(saved))
-op.onchange=$('reload').onclick=load;grp.onchange=city.oninput=draw
-window.onload=()=>{window.Telegram?.WebApp?.ready();window.Telegram?.WebApp?.expand();$('clock').textContent=day(new Date());if(saved.i!=null){op.value=saved.i;load()}}
+const norm=s=>String(s||'').trim().toLowerCase().replace(/[–‑]/g,'-')
+function mode(id){
+ for(let x of ['chosen','proposal','manual'])$(x).hidden=x!==id
+ $('queue').hidden=id!=='chosen'
+ serial++;panel.hidden=true;rows={};grp.replaceChildren();op.value='';msg.textContent=''
+}
+function choose(i){
+ mode('chosen');op.value=String(i);$('current').textContent=ops[i];load()
+}
+function localOps(){
+ const i=cities.findIndex(c=>norm(c)===norm(city.value))
+ return i===2?[2,26]:i>=0?[i]:[]
+}
+function manual(){
+ op.dataset.changed=op.value!==''?'1':'';mode('manual');$('query').value='';$('results').replaceChildren()
+ msg.textContent='Введіть щонайменше 2 символи назви вашої мережі.'
+ $('query').value=''
+ $('query').hidden=false
+ if(localOps().length){
+ $('query').parentElement.hidden=true
+ localOps().filter(i=>i!==cities.findIndex(c=>norm(c)===norm(city.value))||op.dataset.changed).forEach(i=>{let b=document.createElement('button');b.textContent=ops[i];b.onclick=()=>choose(i);$('results').append(b)})
+ let back=document.createElement('button');back.textContent='Повернутися до вибору міста';back.onclick=()=>{suggest();city.focus()};$('results').append(back)
+ msg.textContent=$('results').childElementCount===1?'Інших операторів для цього міста в довіднику поки немає.':'Оберіть мережу міста.'
+ }else $('query').focus()
+}
+$('query').oninput=()=>{
+ const q=norm($('query').value),out=$('results');out.replaceChildren()
+ if(q.length<2){msg.textContent='Введіть щонайменше 2 символи.';return}
+ ops.forEach((name,i)=>{if((!localOps().length||localOps().includes(i))&&norm(name).includes(q)){
+ let b=document.createElement('button');b.textContent=name;b.onclick=()=>choose(i);out.append(b)
+ }})
+ msg.textContent=out.childElementCount?'Оберіть свою мережу.':'Збігів немає. Спробуйте іншу назву.'
+}
+function suggest(){
+ $('query').parentElement.hidden=false;let key=norm(city.value),i=cities.findIndex(c=>norm(c)===key)
+ if(key==='запорожье'){i=6;city.value=cities[i]}
+ if(key==='киев'){i=7;city.value=cities[i]}
+ if(i<0){
+ mode(key?'manual':'');$('query').value='';$('results').replaceChildren()
+ msg.textContent=key?'Завершіть введення міста або знайдіть оператора за назвою.':'Введіть або виберіть місто.';return
+ }
+ mode('proposal');$('company').textContent=ops[i];$('yes').onclick=()=>choose(i)
+}
+$('no').onclick=$('change').onclick=manual
+$('reload').onclick=load;grp.onchange=draw;city.oninput=suggest
+window.onload=()=>{window.Telegram?.WebApp?.ready();window.Telegram?.WebApp?.expand();$('clock').textContent=day(new Date());if(city.value.trim()&&ops[saved.i])choose(saved.i);else suggest()}
 setInterval(()=>{if(!panel.hidden&&stamp!==day(new Date()))load()},30000)
 </script></html>
