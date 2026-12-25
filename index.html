@@ -6,10 +6,17 @@
 #quick button:active,.sub:active{background:#583ba1}
 select,input{font-size:16px;background-color:#21183d}h2{font-size:21px;margin:6px 0 12px}
 #current{font-size:13px;color:#decefc}#where{color:#a2f7d9}button:focus-visible{outline:2px solid white}
+[hidden]{display:none!important}
+.chartTitle{display:flex;align-items:center;gap:10px;margin:6px 0 16px}
+#title{margin:0;overflow-wrap:anywhere}
+#edit{flex:0 0 44px;height:44px;margin:0;padding:10px;color:#a2f7d9;background:#a2f7d914;border-color:#a2f7d94a}
+#edit:active{background:#a2f7d938}
+#cancel{margin-top:12px}
+#updated{display:block;margin-top:12px}
 </style>
 <script src="https://telegram.org/js/telegram-web-app.js" defer></script>
 <main><header>⚡ Світло Коли <small id=clock></small></header>
-<section><input type=hidden id=city><select hidden id=op></select>
+<section id=setup><input type=hidden id=city><select hidden id=op></select>
 <div id=picker><small>КРОК 1 / 2</small><h2>Оберіть місто</h2>
 <div id=quick></div><label>Усі міста<select id=places><option value="">Вибрати зі списку</option></select></label>
 <details id=other><summary>Немає мого міста</summary>
@@ -21,8 +28,8 @@ select,input{font-size:16px;background-color:#21183d}h2{font-size:21px;margin:6p
 <small>Чергу за адресою можна перевірити на сайті оператора.</small><p id=current></p>
 <button id=reload>Оновити графік</button></div>
 <p><button class=sub id=change>‹ Змінити місто або мережу</button></p></div>
-<p id=msg role=status></p></section>
-<section id=panel hidden><small id=date></small><h2 id=title></h2><div class=bar id=bar></div><small class=row style="border:none;padding:6px 0;background:none"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></small><div id=list></div><button id=send hidden>Надіслати в чат</button></section>
+<p id=msg role=status></p><button class=sub id=cancel hidden></button></section>
+<section id=panel hidden><small id=date></small><div class=chartTitle><h2 id=title></h2><button id=edit type=button aria-controls="setup"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16 16.5 3.5a2.83 2.83 0 0 1 4 4L8 20l-5 1zM14 6l4 4"/></svg></button></div><div class=bar id=bar></div><small class=row style="border:none;padding:6px 0;background:none"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></small><div id=list></div><small id=updated></small><button id=send hidden>Надіслати в чат</button></section>
 
 <footer>Час київський • Аварійні зміни можливі<br><a class="support" href="https://send.monobank.ua/jar/3ZEDNrZwLa" target="_blank" rel="noopener noreferrer">💜 Підтримати проєкт</a></footer></main>
 <script>
@@ -66,7 +73,27 @@ function restore(x){
 const directory=[["Вінницька", "Вінниця", "Жмеринка", "Могилів-Подільський", "Хмільник", "Гайсин", "Козятин"], ["Волинська", "Луцьк", "Ковель", "Нововолинськ", "Володимир"], ["Дніпропетровська", "Дніпро", "Кривий Ріг", "Кам’янське", "Нікополь", "Павлоград", "Самар", "Жовті Води", "Синельникове", "Марганець", "Покров"], ["Донецька"], ["Житомирська", "Житомир", "Бердичів", "Коростень", "Звягель", "Малин"], ["Закарпатська", "Ужгород", "Мукачево", "Хуст", "Берегове", "Виноградів", "Тячів"], ["Запорізька", "Запоріжжя", "Вільнянськ", "Кушугум", "Комишуваха", "Оріхів", "Гуляйполе"], ["м. Київ", "Київ"], ["Київська", "Бровари", "Біла Церква", "Бориспіль", "Ірпінь", "Буча", "Вишневе", "Вишгород", "Обухів", "Фастів", "Васильків", "Боярка", "Бородянка", "Переяслав"], ["Кіровоградська", "Кропивницький", "Олександрія", "Знам’янка", "Світловодськ"], ["Луганська"], ["Львівська", "Львів", "Дрогобич", "Стрий", "Самбір", "Шептицький", "Трускавець", "Борислав", "Золочів"], ["Миколаївська", "Миколаїв", "Первомайськ", "Вознесенськ", "Південноукраїнськ"], ["Одеська", "Одеса", "Ізмаїл", "Чорноморськ", "Білгород-Дністровський", "Подільськ", "Південне", "Балта"], ["Полтавська", "Полтава", "Кременчук", "Миргород", "Лубни", "Горішні Плавні"], ["Івано-Франківська", "Івано-Франківськ", "Калуш", "Коломия", "Яремче", "Надвірна"], ["Рівненська", "Рівне", "Дубно", "Вараш", "Сарни", "Здолбунів"], ["Сумська", "Суми", "Конотоп", "Шостка", "Охтирка", "Ромни", "Глухів"], ["Тернопільська", "Тернопіль", "Чортків", "Кременець", "Бережани", "Збараж"], ["Харківська", "Харків", "Лозова", "Чугуїв", "Ізюм", "Мерефа", "Люботин", "Берестин"], ["Херсонська"], ["Хмельницька", "Хмельницький", "Кам’янець-Подільський", "Шепетівка", "Нетішин", "Славута", "Старокостянтинів"], ["Черкаська", "Черкаси", "Умань", "Сміла", "Золотоноша", "Канів"], ["Чернівецька", "Чернівці", "Хотин", "Сторожинець", "Новодністровськ"], ["Чернігівська", "Чернігів", "Ніжин", "Прилуки", "Бахмач", "Корюківка"]]
 op.add(new Option('Оберіть оператора',''));ops.forEach((name,i)=>op.add(new Option(name,i)))
 async function get(url){let r=await fetch(url,{referrerPolicy:'no-referrer',cache:'no-store',signal:AbortSignal.timeout(7000)});if(!r.ok)throw Error();return r.json()}
+const words=({ru:['Изменить город или очередь','Отмена'],en:['Edit city or group','Cancel']})[lang]||['Змінити місто або чергу','Скасувати']
+$('edit').setAttribute('aria-label',words[0])
+$('edit').title=words[0]
+$('cancel').textContent=words[1]
+function showSetup(){
+ $('setup').hidden=false;panel.hidden=true
+ $('cancel').hidden=!saved.g
+}
+$('edit').onclick=()=>{
+ edited=true;showSetup()
+ $('heading').textContent=words[0]
+ grp.focus()
+}
+$('cancel').onclick=()=>{
+ edited=true
+ if(city.value===saved.city&&op.value===String(saved.i)&&rows[saved.g]&&stamp===day(new Date())){
+  grp.value=saved.g;draw()
+ }else restore(saved)
+}
 async function load(){
+ showSetup()
  let n=++serial,i=op.value,p=paths[i],prev=grp.value||saved.g
  panel.hidden=true;grp.disabled=true;grp.replaceChildren();rows={}
  if(!p?.length){msg.textContent=tr('Графік цієї мережі поки не підключено.');return}
@@ -97,7 +124,9 @@ async function load(){
  }catch{if(n===serial)msg.textContent=tr('Не вдалося отримати дані. Перевірте мережу або повторіть пізніше.')}
 }
 function draw(){
- let g=grp.value,v=rows[g];panel.hidden=!v||stamp!==day(new Date());if(panel.hidden)return
+ let g=grp.value,v=rows[g];panel.hidden=!v||stamp!==day(new Date());if(panel.hidden){showSetup();return}
+ $('setup').hidden=true
+ $('updated').textContent=msg.textContent
  let s=Array.from({length:24},(_,i)=>({yes:'++',no:'--',first:'-+',second:'+-',maybe:'??',mfirst:'?+',msecond:'+?'})[v[i+1]]?.match?.(/^[+?.-]{2}$/)?.[0]||'..').join('')
  let tm=i=>String(Math.floor(i/2)).padStart(2,'0')+(i%2?':30':':00')
  $('bar').replaceChildren();$('list').replaceChildren()
@@ -113,6 +142,7 @@ function draw(){
 send.onclick=()=>Telegram.WebApp.sendData(JSON.stringify(saved))
 const norm=s=>String(s||'').trim().toLowerCase()
 function reset(){
+ showSetup()
  serial++;panel.hidden=true;rows={};grp.replaceChildren();op.value='';msg.textContent=''
  $('networks').replaceChildren();$('queue').hidden=true
 }
@@ -135,7 +165,7 @@ function startPlace(name,r,forced=null){
 function choose(i){
  reset();$('picker').hidden=true;$('selection').hidden=false;$('queue').hidden=false
  $('where').textContent=city.value;$('heading').textContent=tr('Оберіть чергу')
- if(saved.i!==i||saved.city!==city.value.trim())remember(i)
+
  op.value=String(i);$('current').textContent=ops[i];load()
 }
 for(const r of [7,6,2,11,13,19]){
@@ -158,7 +188,7 @@ $('go').onclick=()=>{
  if($('region').value!=='')startPlace($('custom').value.trim()||directory[r][0]+' обл.',r)
 }
 $('change').onclick=suggest
-$('reload').onclick=load;grp.onchange=()=>{edited=true;$('heading').textContent=grp.value?tr('Ваш графік'):tr('Оберіть чергу');remember(+op.value,grp.value);draw()}
+$('reload').onclick=load;grp.onchange=()=>{edited=true;$('heading').textContent=grp.value?tr('Ваш графік'):tr('Оберіть чергу');if(grp.value&&rows[grp.value])remember(+op.value,grp.value);draw()}
 document.addEventListener('click',()=>{edited=true})
 
 function init(){
