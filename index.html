@@ -26,6 +26,20 @@ select,input{font-size:16px;background-color:#21183d}h2{font-size:21px;margin:6p
 
 <footer>Час київський • Аварійні зміни можливі<br><a class="support" href="https://send.monobank.ua/jar/3ZEDNrZwLa" target="_blank" rel="noopener noreferrer">💜 Підтримати проєкт</a></footer></main>
 <script>
+const lang=new URLSearchParams(location.search).get('lang')||'uk'
+const strings={"⚙ Налаштування": ["⚙ Настройки", "⚙ Settings"], "Мова": ["Язык", "Language"], "Змінити місто або чергу": ["Изменить город или очередь", "Change city or group"], "‹ До меню": ["‹ В меню", "‹ Menu"], "Показати графік": ["Показать график", "Show schedule"], "Стерти вибір": ["Сбросить выбор", "Clear selection"], "Інше місто • обрати область": ["Другой город • выбрать область", "Other city • choose region"], "Стерти збережене місто та чергу?": ["Сбросить город и очередь?", "Clear saved city and group?"], "Так, стерти": ["Да, сбросить", "Yes, clear"], "Оберіть область. Київ має окремий графік.": ["Выберите область. У Киева отдельный график.", "Choose a region. Kyiv city has its own schedule."], "‹ Назад": ["‹ Назад", "‹ Back"], "Немає у списку • за областю": ["Нет в списке • по области", "Not listed • use region"], "Оберіть населений пункт": ["Выберите населённый пункт", "Choose a town"], "‹ До областей": ["‹ К областям", "‹ Regions"], "Оберіть місто ще раз": ["Выберите город ещё раз", "Choose a city again"], "Оберіть місто": ["Выберите город", "Choose a city"], "Оберіть мережу для вашого будинку. Назва є в рахунку за розподіл світла.": ["Выберите сеть вашего дома. Название есть в счёте за распределение электричества.", "Choose your network. Check your electricity bill for the distributor."], "Черга": ["Очередь", "Group"], "⚡ Оберіть місто, потім свою чергу. Адреса не потрібна.": ["⚡ Выберите город, затем очередь. Адрес не нужен.", "⚡ Choose a city, then your group. No address needed."], "Графік на сьогодні поки недоступний. Перевірте сайт оператора.": ["График на сегодня пока недоступен. Проверьте сайт оператора.", "Today’s schedule is unavailable. Check your operator’s website."], "Спробувати ще": ["Попробовать снова", "Retry"], "Збережена черга недоступна. Виберіть місто знову.": ["Сохранённая очередь недоступна. Выберите город заново.", "Saved group unavailable. Choose your city again."], "Оберіть чергу": ["Выберите очередь", "Choose a group"], "Не знаєте чергу? Перевірте адресу на сайті оператора.": ["Не знаете очередь? Проверьте адрес на сайте оператора.", "Look up your group by address on your operator’s website."], "Почалася нова доба. Оновіть графік.": ["Наступил новый день. Обновите график.", "A new day has started. Refresh the schedule."], "Оновлення": ["Обновлено", "Updated"], "Аварійні відключення можуть змінити графік.": ["Аварийные отключения могут изменить график.", "Emergency outages may affect this schedule."], "час невідомий": ["время неизвестно", "time unknown"], "Графік відключень світла": ["График отключений света", "Power outage schedule"], "Світло є": ["Свет есть", "Power on"], "Відключення": ["Отключение", "Power off"], "Можливе": ["Возможно", "Possible"], "Немає даних": ["Нет данных", "No data"], "Світло Коли   •   Плановий графік   •   Час київський": ["Світло Коли   •   Плановый график   •   Киевское время", "Світло Коли   •   Planned outages   •   Kyiv time"], "Підтримати проєкт": ["Поддержать проект", "Support the project"], "КРОК 1 / 2": ["ШАГ 1 / 2", "STEP 1 / 2"], "Усі міста": ["Все города", "All cities"], "Вибрати зі списку": ["Выбрать из списка", "Select from list"], "Немає мого міста": ["Моего города нет", "My city is missing"], "Область": ["Область", "Region"], "Оберіть область": ["Выберите область", "Choose region"], "Назва населеного пункту (необов’язково)": ["Населённый пункт (необязательно)", "Town or village (optional)"], "Без вулиці й номера будинку": ["Без улицы и номера дома", "No street or house number"], "Далі": ["Далее", "Continue"], "Черга відключень": ["Очередь отключений", "Outage group"], "Чергу за адресою можна перевірити на сайті оператора.": ["Очередь по адресу можно узнать на сайте оператора.", "Look up your group by address on your operator’s website."], "Оновити графік": ["Обновить график", "Refresh schedule"], "‹ Змінити місто або мережу": ["‹ Изменить город или сеть", "‹ Change city or network"], "Надіслати в чат": ["Отправить в чат", "Send to chat"], "Час київський • Аварійні зміни можливі": ["Время киевское • Возможны аварийные изменения", "Kyiv time • Emergency changes possible"], "Графік цієї мережі поки не підключено.": ["График этой сети пока недоступен.", "No schedule for this network yet."], "Завантажуємо графік…": ["Загружаем график…", "Loading schedule…"], "Графік на сьогодні не підтверджено. Перевірте сайт оператора.": ["График на сегодня не подтверждён. Проверьте сайт оператора.", "Today’s schedule is unconfirmed. Check your operator’s website."], "Ваш графік": ["Ваш график", "Your schedule"], "Оновлено": ["Обновлено", "Updated"], "Не вдалося отримати дані. Перевірте мережу або повторіть пізніше.": ["Не удалось получить данные. Проверьте сеть или повторите позже.", "Unable to load data. Check your connection or try later."], "За планом зі світлом": ["По плану со светом", "Power expected"], "Яка мережа у вашому будинку?": ["Какая сеть у вашего дома?", "Which network serves your home?"], "Назву оператора розподілу вказано у рахунку за світло.": ["Название оператора указано в счёте за свет.", "Your electricity bill lists the distributor."], "Відкрити графік": ["Открыть график", "Open schedule"]}
+const tr=x=>strings[x]?.[lang==='ru'?0:lang==='en'?1:-1]||x
+if(lang==='en'||lang==='ru'){
+ document.documentElement.lang=lang
+ const walk=document.createTreeWalker(document.querySelector('main'),4)
+ while(walk.nextNode()){
+  const node=walk.currentNode
+  node.nodeValue=tr(node.nodeValue).replace('Підтримати проєкт',tr('Підтримати проєкт'))
+ }
+ const field=document.getElementById('custom')
+ field.placeholder=tr(field.placeholder)
+}
+
 const $=id=>document.getElementById(id),op=$('op'),grp=$('grp'),city=$('city'),panel=$('panel'),msg=$('msg'),send=$('send')
 const ops=["АТ «ВІННИЦЯОБЛЕНЕРГО»", "ПРАТ «ВОЛИНЬОБЛЕНЕРГО»", "АТ «ДТЕК ДНІПРОВСЬКІ ЕЛЕКТРОМЕРЕЖІ»", "АТ «ДТЕК ДОНЕЦЬКІ ЕЛЕКТРОМЕРЕЖІ»", "АТ«ЖИТОМИРОБЛЕНЕРГО»", "ПРАТ «ЗАКАРПАТТЯОБЛЕНЕРГО»", "АТ «ЗАПОРІЖЖЯОБЛЕНЕРГО»", "ПРАТ «ДТЕК КИЇВСЬКІ ЕЛЕКТРОМЕРЕЖІ»", "ПРАТ «ДТЕК КИЇВСЬКІ РЕГІОНАЛЬНІ ЕЛЕКТРОМЕРЕЖІ»", "ПРАТ «КІРОВОГРАДОБЛЕНЕРГО»", "ТОВ «ЛУГАНСЬКЕ ЕНЕРГЕТИЧНЕ ОБ’ЄДНАННЯ»", "ПРАТ «ЛЬВІВОБЛЕНЕРГО»", "АТ «МИКОЛАЇВОБЛЕНЕРГО»", "АТ «ДТЕК ОДЕСЬКІ ЕЛЕКТРОМЕРЕЖІ»", "АТ «ПОЛТАВАОБЛЕНЕРГО»", "АТ «ПРИКАРПАТТЯОБЛЕНЕРГО»", "ПРАТ «РІВНЕОБЛЕНЕРГО»", "АТ «СУМИОБЛЕНЕРГО»", "АТ «ТЕРНОПІЛЬОБЛЕНЕРГО»", "АТ «ХАРКІВОБЛЕНЕРГО»", "АТ «ХЕРСОНОБЛЕНЕРГО»", "АТ «ХМЕЛЬНИЦЬКОБЛЕНЕРГО»", "АТ «ЧЕРКАСИОБЛЕНЕРГО»", "АТ «ЧЕРНІВЦІОБЛЕНЕРГО»", "АТ «ЧЕРНІГІВОБЛЕНЕРГО»", "ТОВ «ДТЕК ВИСОКОВОЛЬТНІ МЕРЕЖІ»", "ПРАТ «ПЕЕМ «ЦЕК»", "ДПЕМ ПРАТ «АТОМСЕРВІС»", "ДП «РЕГІОНАЛЬНІ ЕЛЕКТРИЧНІ МЕРЕЖІ»", "ПРАТ «ДТЕК ПЕМ-ЕНЕРГОВУГІЛЛЯ»", "ТОВ «НАФТОГАЗ ТЕПЛО» (м. Новий Розділ)", "ТОВ «НАФТОГАЗ ТЕПЛО» (м. Новояворівськ)", "АТ «УКРЗАЛІЗНИЦЯ»"], paths=[["vn-progr/gpv-voe-vinnytsia/main/data/Vinnytsiaoblenerho.json"], ["uapowerguardkit/outage-data-ua/main/data/volyn.json"], ["uapowerguardkit/outage-data-ua/main/data/dnipro.json"], [], ["uapowerguardkit/outage-data-ua/main/data/zhytomyr.json", "yaroslav2901/OE_OUTAGE_DATA/main/data/Zhytomyroblenergo.json"], ["uapowerguardkit/outage-data-ua/main/data/zakarpattia.json", "yaroslav2901/OE_OUTAGE_DATA/main/data/Zakarpattiaoblenerho.json"], ["uapowerguardkit/outage-data-ua/main/data/zaporizhzhia.json", "yaroslav2901/OE_OUTAGE_DATA/main/data/Zaporizhzhiaoblenergo.json"], ["uapowerguardkit/outage-data-ua/main/data/kyiv.json"], ["uapowerguardkit/outage-data-ua/main/data/kyiv-region.json"], ["uapowerguardkit/outage-data-ua/main/data/kirovohrad.json"], [], ["uapowerguardkit/outage-data-ua/main/data/lviv.json", "yaroslav2901/OE_OUTAGE_DATA/main/data/Lvivoblenerho.json"], ["uapowerguardkit/outage-data-ua/main/data/mykolaiv.json"], ["uapowerguardkit/outage-data-ua/main/data/odesa.json"], ["uapowerguardkit/outage-data-ua/main/data/poltava.json", "yaroslav2901/OE_OUTAGE_DATA/main/data/Poltavaoblenergo.json"], ["uapowerguardkit/outage-data-ua/main/data/ivano-frankivsk.json", "yaroslav2901/OE_OUTAGE_DATA/main/data/Prykarpattiaoblenerho.json"], ["uapowerguardkit/outage-data-ua/main/data/rivne.json", "yaroslav2901/OE_OUTAGE_DATA/main/data/Rivneoblenergo.json"], ["uapowerguardkit/outage-data-ua/main/data/sumy.json"], ["uapowerguardkit/outage-data-ua/main/data/ternopil.json", "yaroslav2901/OE_OUTAGE_DATA/main/data/Ternopiloblenerho.json"], ["uapowerguardkit/outage-data-ua/main/data/kharkiv.json", "yaroslav2901/OE_OUTAGE_DATA/main/data/Kharkivoblenerho.json"], [], ["uapowerguardkit/outage-data-ua/main/data/khmelnytskyi.json", "yaroslav2901/OE_OUTAGE_DATA/main/data/Khmelnytskoblenerho.json"], ["uapowerguardkit/outage-data-ua/main/data/cherkasy.json", "yaroslav2901/OE_OUTAGE_DATA/main/data/Cherkasyoblenergo.json"], ["uapowerguardkit/outage-data-ua/main/data/chernivtsi.json"], ["uapowerguardkit/outage-data-ua/main/data/chernihiv.json", "yaroslav2901/OE_OUTAGE_DATA/main/data/Chernihivoblenergo.json"], [], ["szheliab/DNIPRO_CEK_PARSER/main/out/cek.json"], [], [], [], [], [], []], zone={timeZone:'Europe/Kyiv'}, day=d=>d.toLocaleDateString('sv-SE',zone)
 let rows={},serial=0,stamp=''
@@ -55,8 +69,8 @@ async function get(url){let r=await fetch(url,{referrerPolicy:'no-referrer',cach
 async function load(){
  let n=++serial,i=op.value,p=paths[i],prev=grp.value||saved.g
  panel.hidden=true;grp.disabled=true;grp.replaceChildren();rows={}
- if(!p?.length){msg.textContent='Графік цієї мережі поки не підключено.';return}
- msg.textContent='Завантажуємо графік…'
+ if(!p?.length){msg.textContent=tr('Графік цієї мережі поки не підключено.');return}
+ msg.textContent=tr('Завантажуємо графік…')
  try{
  let checked=false,updated=''
  stamp=day(new Date())
@@ -76,21 +90,21 @@ async function load(){
  }
  if(!checked)throw Error()
  let names=Object.keys(rows).sort()
- if(!names.length){msg.textContent='Графік на сьогодні не підтверджено. Перевірте сайт оператора.';return}
- grp.add(new Option('Оберіть чергу',''));names.forEach(g=>grp.add(new Option(g,g)));grp.disabled=false
+ if(!names.length){msg.textContent=tr('Графік на сьогодні не підтверджено. Перевірте сайт оператора.');return}
+ grp.add(new Option(tr('Оберіть чергу'),''));names.forEach(g=>grp.add(new Option(g,g)));grp.disabled=false
  if(norm(city.value)===norm(saved.city)&&i==saved.i&&names.includes(prev))grp.value=prev
- $('heading').textContent=grp.value?'Ваш графік':'Оберіть чергу';msg.textContent='Оновлено • '+(updated||'час невідомий');draw()
- }catch{if(n===serial)msg.textContent='Не вдалося отримати дані. Перевірте мережу або повторіть пізніше.'}
+ $('heading').textContent=grp.value?tr('Ваш графік'):tr('Оберіть чергу');msg.textContent=tr('Оновлено')+' • '+(updated||tr('час невідомий'));draw()
+ }catch{if(n===serial)msg.textContent=tr('Не вдалося отримати дані. Перевірте мережу або повторіть пізніше.')}
 }
 function draw(){
  let g=grp.value,v=rows[g];panel.hidden=!v||stamp!==day(new Date());if(panel.hidden)return
  let s=Array.from({length:24},(_,i)=>({yes:'++',no:'--',first:'-+',second:'+-',maybe:'??',mfirst:'?+',msecond:'+?'})[v[i+1]]?.match?.(/^[+?.-]{2}$/)?.[0]||'..').join('')
  let tm=i=>String(Math.floor(i/2)).padStart(2,'0')+(i%2?':30':':00')
  $('bar').replaceChildren();$('list').replaceChildren()
- $('title').textContent=[city.value.trim(),'Черга '+g].filter(Boolean).join(' • ');$('date').textContent=stamp
+ $('title').textContent=[city.value.trim(),tr('Черга')+' '+g].filter(Boolean).join(' • ');$('date').textContent=stamp
  for(let i=0,j;i<48;i=j){
  for(j=i+1;j<48&&s[j]===s[i];j++);
- let [label,c]={'+':['За планом зі світлом','#8cebc9'],'-':['Відключення','#ef8da8'],'?':['Можливе','#ffd287'],'.':['Немає даних','#ccc4df']}[s[i]]
+ let [label,c]={'+':[tr('За планом зі світлом'),'#8cebc9'],'-':[tr('Відключення'),'#ef8da8'],'?':[tr('Можливе'),'#ffd287'],'.':[tr('Немає даних'),'#ccc4df']}[s[i]]
  let b=document.createElement('i');b.style.flex=j-i;b.style.background=c;$('bar').append(b)
  let r=document.createElement('div');r.className='row';r.innerHTML='<b>'+tm(i)+' – '+tm(j)+'</b><span style="color:'+c+'">'+label+'</span>';$('list').append(r)}
 
@@ -110,17 +124,17 @@ function startPlace(name,r,forced=null){
  reset();city.value=name; $('picker').hidden=true;$('selection').hidden=false
  $('where').textContent=name
  if(r===2&&forced===null){
-  $('heading').textContent='Яка мережа у вашому будинку?'
+  $('heading').textContent=tr('Яка мережа у вашому будинку?')
   for(const i of [2,26]){
    const b=document.createElement('button');b.textContent=i===2?'ДТЕК Дніпровські електромережі':'ЦЕК'
    b.onclick=()=>choose(i);$('networks').append(b)
   }
-  msg.textContent='Назву оператора розподілу вказано у рахунку за світло.'
+  msg.textContent=tr('Назву оператора розподілу вказано у рахунку за світло.')
  }else choose(forced??r)
 }
 function choose(i){
  reset();$('picker').hidden=true;$('selection').hidden=false;$('queue').hidden=false
- $('where').textContent=city.value;$('heading').textContent='Оберіть чергу'
+ $('where').textContent=city.value;$('heading').textContent=tr('Оберіть чергу')
  if(saved.i!==i||saved.city!==city.value.trim())remember(i)
  op.value=String(i);$('current').textContent=ops[i];load()
 }
@@ -144,7 +158,7 @@ $('go').onclick=()=>{
  if($('region').value!=='')startPlace($('custom').value.trim()||directory[r][0]+' обл.',r)
 }
 $('change').onclick=suggest
-$('reload').onclick=load;grp.onchange=()=>{edited=true;$('heading').textContent=grp.value?'Ваш графік':'Оберіть чергу';remember(+op.value,grp.value);draw()}
+$('reload').onclick=load;grp.onchange=()=>{edited=true;$('heading').textContent=grp.value?tr('Ваш графік'):tr('Оберіть чергу');remember(+op.value,grp.value);draw()}
 document.addEventListener('click',()=>{edited=true})
 
 function init(){
