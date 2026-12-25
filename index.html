@@ -12,11 +12,11 @@
 <button id=reload>Оновити графік</button></div><p id=msg role=status>Введіть або виберіть місто.</p></section>
 <section id=panel hidden><small id=date></small><h2 id=title></h2><div class=bar id=bar></div><small class=row style="border:none;padding:6px 0;background:none"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></small><div id=list></div><button id=send hidden>Надіслати в чат</button></section>
 
-<footer>Час київський • Аварійні зміни можливі<br><details><summary>Про графіки</summary><a href="https://github.com/yaroslav2901/OE_OUTAGE_DATA">OE_OUTAGE_DATA</a> · <a href="https://t.me/OUTAGE_CHAT">Чат проєкту</a></details><a class="support" href="https://send.monobank.ua/jar/3ZEDNrZwLa" target="_blank" rel="noopener noreferrer">💜 Підтримати проєкт</a></footer></main>
+<footer>Час київський • Аварійні зміни можливі<br><details><summary>Про графіки</summary><a href="https://github.com/yaroslav2901/OE_OUTAGE_DATA">OE_OUTAGE_DATA</a> · <a href="https://t.me/OUTAGE_CHAT">Чат проєкту</a> · <a href="https://github.com/szheliab/DNIPRO_CEK_PARSER">DNIPRO_CEK_PARSER</a> · <a href="https://github.com/uapowerguardkit/outage-data-ua">outage-data-ua</a> · <a href="https://github.com/vn-progr/gpv-voe-vinnytsia">gpv-voe-vinnytsia</a></details><a class="support" href="https://send.monobank.ua/jar/3ZEDNrZwLa" target="_blank" rel="noopener noreferrer">💜 Підтримати проєкт</a></footer></main>
 <script>
 const $=id=>document.getElementById(id),op=$('op'),grp=$('grp'),city=$('city'),panel=$('panel'),msg=$('msg'),send=$('send')
-const ops=["АТ «ВІННИЦЯОБЛЕНЕРГО»", "ПРАТ «ВОЛИНЬОБЛЕНЕРГО»", "АТ «ДТЕК ДНІПРОВСЬКІ ЕЛЕКТРОМЕРЕЖІ»", "АТ «ДТЕК ДОНЕЦЬКІ ЕЛЕКТРОМЕРЕЖІ»", "АТ«ЖИТОМИРОБЛЕНЕРГО»", "ПРАТ «ЗАКАРПАТТЯОБЛЕНЕРГО»", "АТ «ЗАПОРІЖЖЯОБЛЕНЕРГО»", "ПРАТ «ДТЕК КИЇВСЬКІ ЕЛЕКТРОМЕРЕЖІ»", "ПРАТ «ДТЕК КИЇВСЬКІ РЕГІОНАЛЬНІ ЕЛЕКТРОМЕРЕЖІ»", "ПРАТ «КІРОВОГРАДОБЛЕНЕРГО»", "ТОВ «ЛУГАНСЬКЕ ЕНЕРГЕТИЧНЕ ОБ’ЄДНАННЯ»", "ПРАТ «ЛЬВІВОБЛЕНЕРГО»", "АТ «МИКОЛАЇВОБЛЕНЕРГО»", "АТ «ДТЕК ОДЕСЬКІ ЕЛЕКТРОМЕРЕЖІ»", "АТ «ПОЛТАВАОБЛЕНЕРГО»", "АТ «ПРИКАРПАТТЯОБЛЕНЕРГО»", "ПРАТ «РІВНЕОБЛЕНЕРГО»", "АТ «СУМИОБЛЕНЕРГО»", "АТ «ТЕРНОПІЛЬОБЛЕНЕРГО»", "АТ «ХАРКІВОБЛЕНЕРГО»", "АТ «ХЕРСОНОБЛЕНЕРГО»", "АТ «ХМЕЛЬНИЦЬКОБЛЕНЕРГО»", "АТ «ЧЕРКАСИОБЛЕНЕРГО»", "АТ «ЧЕРНІВЦІОБЛЕНЕРГО»", "АТ «ЧЕРНІГІВОБЛЕНЕРГО»", "ТОВ «ДТЕК ВИСОКОВОЛЬТНІ МЕРЕЖІ»", "ПРАТ «ПЕЕМ «ЦЕК»", "ДПЕМ ПРАТ «АТОМСЕРВІС»", "ДП «РЕГІОНАЛЬНІ ЕЛЕКТРИЧНІ МЕРЕЖІ»", "ПРАТ «ДТЕК ПЕМ-ЕНЕРГОВУГІЛЛЯ»", "ТОВ «НАФТОГАЗ ТЕПЛО» (м. Новий Розділ)", "ТОВ «НАФТОГАЗ ТЕПЛО» (м. Новояворівськ)", "АТ «УКРЗАЛІЗНИЦЯ»"], pats=["vinn", "volyn", "dtekdn", "donetsk", "zhyt", "zakarp", "zapor", "dtekkyivcity", "dtekkyivregion", "-", "-", "lviv", "mykol", "odes", "poltav", "prykar", "rivne", "sumy", "ternop", "khark", "kherson", "khmel", "cherk", "cherniv", "chernih", "-", "cek", "-", "-", "-", "-", "-", "-"], zone={timeZone:'Europe/Kyiv'}, day=d=>d.toLocaleDateString('sv-SE',zone)
-let rows={},serial=0,stamp='',files
+const ops=["АТ «ВІННИЦЯОБЛЕНЕРГО»", "ПРАТ «ВОЛИНЬОБЛЕНЕРГО»", "АТ «ДТЕК ДНІПРОВСЬКІ ЕЛЕКТРОМЕРЕЖІ»", "АТ «ДТЕК ДОНЕЦЬКІ ЕЛЕКТРОМЕРЕЖІ»", "АТ«ЖИТОМИРОБЛЕНЕРГО»", "ПРАТ «ЗАКАРПАТТЯОБЛЕНЕРГО»", "АТ «ЗАПОРІЖЖЯОБЛЕНЕРГО»", "ПРАТ «ДТЕК КИЇВСЬКІ ЕЛЕКТРОМЕРЕЖІ»", "ПРАТ «ДТЕК КИЇВСЬКІ РЕГІОНАЛЬНІ ЕЛЕКТРОМЕРЕЖІ»", "ПРАТ «КІРОВОГРАДОБЛЕНЕРГО»", "ТОВ «ЛУГАНСЬКЕ ЕНЕРГЕТИЧНЕ ОБ’ЄДНАННЯ»", "ПРАТ «ЛЬВІВОБЛЕНЕРГО»", "АТ «МИКОЛАЇВОБЛЕНЕРГО»", "АТ «ДТЕК ОДЕСЬКІ ЕЛЕКТРОМЕРЕЖІ»", "АТ «ПОЛТАВАОБЛЕНЕРГО»", "АТ «ПРИКАРПАТТЯОБЛЕНЕРГО»", "ПРАТ «РІВНЕОБЛЕНЕРГО»", "АТ «СУМИОБЛЕНЕРГО»", "АТ «ТЕРНОПІЛЬОБЛЕНЕРГО»", "АТ «ХАРКІВОБЛЕНЕРГО»", "АТ «ХЕРСОНОБЛЕНЕРГО»", "АТ «ХМЕЛЬНИЦЬКОБЛЕНЕРГО»", "АТ «ЧЕРКАСИОБЛЕНЕРГО»", "АТ «ЧЕРНІВЦІОБЛЕНЕРГО»", "АТ «ЧЕРНІГІВОБЛЕНЕРГО»", "ТОВ «ДТЕК ВИСОКОВОЛЬТНІ МЕРЕЖІ»", "ПРАТ «ПЕЕМ «ЦЕК»", "ДПЕМ ПРАТ «АТОМСЕРВІС»", "ДП «РЕГІОНАЛЬНІ ЕЛЕКТРИЧНІ МЕРЕЖІ»", "ПРАТ «ДТЕК ПЕМ-ЕНЕРГОВУГІЛЛЯ»", "ТОВ «НАФТОГАЗ ТЕПЛО» (м. Новий Розділ)", "ТОВ «НАФТОГАЗ ТЕПЛО» (м. Новояворівськ)", "АТ «УКРЗАЛІЗНИЦЯ»"], paths=[["vn-progr/gpv-voe-vinnytsia/main/data/Vinnytsiaoblenerho.json"], ["uapowerguardkit/outage-data-ua/main/data/volyn.json"], ["uapowerguardkit/outage-data-ua/main/data/dnipro.json"], [], ["uapowerguardkit/outage-data-ua/main/data/zhytomyr.json", "yaroslav2901/OE_OUTAGE_DATA/main/data/Zhytomyroblenergo.json"], ["uapowerguardkit/outage-data-ua/main/data/zakarpattia.json", "yaroslav2901/OE_OUTAGE_DATA/main/data/Zakarpattiaoblenerho.json"], ["uapowerguardkit/outage-data-ua/main/data/zaporizhzhia.json", "yaroslav2901/OE_OUTAGE_DATA/main/data/Zaporizhzhiaoblenergo.json"], ["uapowerguardkit/outage-data-ua/main/data/kyiv.json"], ["uapowerguardkit/outage-data-ua/main/data/kyiv-region.json"], ["uapowerguardkit/outage-data-ua/main/data/kirovohrad.json"], [], ["uapowerguardkit/outage-data-ua/main/data/lviv.json", "yaroslav2901/OE_OUTAGE_DATA/main/data/Lvivoblenerho.json"], ["uapowerguardkit/outage-data-ua/main/data/mykolaiv.json"], ["uapowerguardkit/outage-data-ua/main/data/odesa.json"], ["uapowerguardkit/outage-data-ua/main/data/poltava.json", "yaroslav2901/OE_OUTAGE_DATA/main/data/Poltavaoblenergo.json"], ["uapowerguardkit/outage-data-ua/main/data/ivano-frankivsk.json", "yaroslav2901/OE_OUTAGE_DATA/main/data/Prykarpattiaoblenerho.json"], ["uapowerguardkit/outage-data-ua/main/data/rivne.json", "yaroslav2901/OE_OUTAGE_DATA/main/data/Rivneoblenergo.json"], ["uapowerguardkit/outage-data-ua/main/data/sumy.json"], ["uapowerguardkit/outage-data-ua/main/data/ternopil.json", "yaroslav2901/OE_OUTAGE_DATA/main/data/Ternopiloblenerho.json"], ["uapowerguardkit/outage-data-ua/main/data/kharkiv.json", "yaroslav2901/OE_OUTAGE_DATA/main/data/Kharkivoblenerho.json"], [], ["uapowerguardkit/outage-data-ua/main/data/khmelnytskyi.json", "yaroslav2901/OE_OUTAGE_DATA/main/data/Khmelnytskoblenerho.json"], ["uapowerguardkit/outage-data-ua/main/data/cherkasy.json", "yaroslav2901/OE_OUTAGE_DATA/main/data/Cherkasyoblenergo.json"], ["uapowerguardkit/outage-data-ua/main/data/chernivtsi.json"], ["uapowerguardkit/outage-data-ua/main/data/chernihiv.json", "yaroslav2901/OE_OUTAGE_DATA/main/data/Chernihivoblenergo.json"], [], ["szheliab/DNIPRO_CEK_PARSER/main/out/cek.json"], [], [], [], [], [], []], zone={timeZone:'Europe/Kyiv'}, day=d=>d.toLocaleDateString('sv-SE',zone)
+let rows={},serial=0,stamp=''
 let saved={},edited=false,key='svitlo',cloud
 function readPref(raw){
  try{
@@ -40,37 +40,46 @@ function restore(x){
 const cities='Вінниця Луцьк Дніпро Донецьк Житомир Ужгород Запоріжжя Київ Бровари Кропивницький Луганськ Львів Миколаїв Одеса Полтава Івано-Франківськ Рівне Суми Тернопіль Харків Херсон Хмельницький Черкаси Чернівці Чернігів'.split(' ')
 for(let name of cities)$('places').append(new Option(name,name))
 op.add(new Option('Оберіть оператора',''));ops.forEach((name,i)=>op.add(new Option(name,i)))
-async function get(url){let r=await fetch(url,{referrerPolicy:'no-referrer',signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error();return r.json()}
+async function get(url){let r=await fetch(url,{referrerPolicy:'no-referrer',cache:'no-store',signal:AbortSignal.timeout(7000)});if(!r.ok)throw Error();return r.json()}
 async function load(){
- let n=++serial,i=op.value,p=pats[i],prev=grp.value||saved.g
+ let n=++serial,i=op.value,p=paths[i],prev=grp.value||saved.g
  panel.hidden=true;grp.disabled=true;grp.replaceChildren();rows={}
- if(!p||p==='-'){msg.textContent='Графік цієї мережі поки не підключено.';return}
+ if(!p?.length){msg.textContent='Графік цієї мережі поки не підключено.';return}
  msg.textContent='Завантажуємо графік…'
  try{
- files=files||await get('https://api.github.com/repos/yaroslav2901/OE_OUTAGE_DATA/contents/data')
- let hits=files.filter(f=>f.name.toLowerCase().startsWith(p)&&f.name.endsWith('.json'))
- if(hits.length!==1)throw Error()
- let {fact}=await get(hits[0].download_url)
- if(n!==serial)return
+ let checked=false,updated=''
  stamp=day(new Date())
- let key=Object.keys(fact.data).find(k=>day(new Date(k*1000))===stamp)
- for(let [k,v] of Object.entries(fact.data[key]||{}))if(k.startsWith('GPV')&&v)rows[k.slice(3)]=v
+ for(const path of p){
+   try{
+     const obj=await get('https://raw.githubusercontent.com/'+path)
+     if(n!==serial)return
+     if(obj.lastUpdateStatus?.ok===false)continue
+     const fact=obj.fact
+     const key=Object.keys(fact.data).find(k=>day(new Date(k*1000))===stamp)
+     checked=true
+     for(const [k,v] of Object.entries(fact.data[key]||{})){
+       if(/^GPV[0-9]{1,2}(\.[0-9]{1,2})?$/.test(k)&&v&&Array.from({length:24},(_,i)=>v[i+1]).some(x=>['yes','no','first','second','maybe','mfirst','msecond'].includes(x)))rows[k.slice(3)]=v
+     }
+     if(Object.keys(rows).length){updated=fact.update;break}
+   }catch{if(n!==serial)return}
+ }
+ if(!checked)throw Error()
  let names=Object.keys(rows).sort()
- if(!names.length){msg.textContent='На сьогодні даних немає.';return}
+ if(!names.length){msg.textContent='Графік на сьогодні не підтверджено. Перевірте сайт оператора.';return}
  grp.add(new Option('Оберіть чергу',''));names.forEach(g=>grp.add(new Option(g,g)));grp.disabled=false
  if(norm(city.value)===norm(saved.city)&&i==saved.i&&names.includes(prev))grp.value=prev
- msg.textContent='Оновлено оператором • '+(fact.update||'час невідомий');draw()
+ msg.textContent='Оновлення джерела • '+(updated||'час невідомий');draw()
  }catch{if(n===serial)msg.textContent='Не вдалося отримати дані. Перевірте мережу або повторіть пізніше.'}
 }
 function draw(){
  let g=grp.value,v=rows[g];panel.hidden=!v||stamp!==day(new Date());if(panel.hidden)return
- let s=Array.from({length:24},(_,i)=>({yes:'++',no:'--',first:'-+',second:'+-',maybe:'??',mfirst:'?+',msecond:'+?'})[v[i+1]]||'..').join('')
+ let s=Array.from({length:24},(_,i)=>({yes:'++',no:'--',first:'-+',second:'+-',maybe:'??',mfirst:'?+',msecond:'+?'})[v[i+1]]?.match?.(/^[+?.-]{2}$/)?.[0]||'..').join('')
  let tm=i=>String(Math.floor(i/2)).padStart(2,'0')+(i%2?':30':':00')
  $('bar').replaceChildren();$('list').replaceChildren()
  $('title').textContent=[city.value.trim(),'Черга '+g].filter(Boolean).join(' • ');$('date').textContent=stamp
  for(let i=0,j;i<48;i=j){
  for(j=i+1;j<48&&s[j]===s[i];j++);
- let [label,c]={'+':['Світло є','#8cebc9'],'-':['Відключення','#ef8da8'],'?':['Можливе','#ffd287'],'.':['Немає даних','#ccc4df']}[s[i]]
+ let [label,c]={'+':['За планом зі світлом','#8cebc9'],'-':['Відключення','#ef8da8'],'?':['Можливе','#ffd287'],'.':['Немає даних','#ccc4df']}[s[i]]
  let b=document.createElement('i');b.style.flex=j-i;b.style.background=c;$('bar').append(b)
  let r=document.createElement('div');r.className='row';r.innerHTML='<b>'+tm(i)+' – '+tm(j)+'</b><span style="color:'+c+'">'+label+'</span>';$('list').append(r)}
 
@@ -150,3 +159,4 @@ function init(){
 document.addEventListener('DOMContentLoaded',init)
 setInterval(()=>{if(!panel.hidden&&stamp!==day(new Date()))load()},30000)
 </script></html>
+
